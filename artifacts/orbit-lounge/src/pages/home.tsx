@@ -1,141 +1,254 @@
-import React, { useState } from "react";
+import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Link } from "wouter";
-import { ArrowRight, Star, Clock, MapPin, Phone, ChefHat, Users, Rocket, Sparkles, ChevronRight, Play } from "lucide-react";
+import {
+  ArrowRight, Star, Clock, MapPin, Users, Rocket, Sparkles,
+  ChevronRight, ChevronLeft, Zap, ShieldCheck, Bike, UtensilsCrossed,
+  Flame, Leaf, Plus, ShoppingCart
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useGetStats, useGetFeatured } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
+import { useGetStats, useGetFeatured, useGetMenuItems } from "@workspace/api-client-react";
+import { useCart } from "@/lib/CartContext";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 1000], [0, 200]);
   const y2 = useTransform(scrollY, [0, 1000], [0, -100]);
   const opacity = useTransform(scrollY, [0, 300], [1, 0]);
+  const popularRef = useRef<HTMLDivElement>(null);
 
   const { data: stats } = useGetStats();
   const { data: featured } = useGetFeatured();
+  const { data: allItems } = useGetMenuItems({});
+  const { addToCart, openCart } = useCart();
+  const { toast } = useToast();
+
+  const popularItems = allItems?.filter(i => i.rating && i.rating >= 4.5).slice(0, 8) ?? [];
+
+  const handleAddToCart = (item: any) => {
+    addToCart(item, 1);
+    toast({ title: `Added to cart`, description: item.name });
+    openCart();
+  };
+
+  const scrollPopular = (dir: "left" | "right") => {
+    if (!popularRef.current) return;
+    popularRef.current.scrollBy({ left: dir === "right" ? 320 : -320, behavior: "smooth" });
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2
-      }
-    }
+    visible: { opacity: 1, transition: { staggerChildren: 0.15 } }
   };
-
   const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1
-    }
+    hidden: { y: 30, opacity: 0 },
+    visible: { y: 0, opacity: 1, transition: { duration: 0.6 } }
   };
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Hero Section */}
-      <section className="relative h-[90vh] flex items-center justify-center overflow-hidden">
-        {/* Animated Background Elements */}
+
+      {/* ─── OFFERS TICKER ─── */}
+      <div className="bg-primary/10 border-b border-primary/20 py-2 overflow-hidden relative">
+        <motion.div
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+          className="flex gap-12 whitespace-nowrap w-max"
+        >
+          {[
+            "🚀 Free delivery on orders above ₹500",
+            "⭐ 4.8 rated restaurant in the city",
+            "🪐 20% off on your first online order — use ORBIT20",
+            "🍔 New Cosmic Burger added to the menu!",
+            "⏱️ Average delivery in 30 minutes",
+            "🚀 Free delivery on orders above ₹500",
+            "⭐ 4.8 rated restaurant in the city",
+            "🪐 20% off on your first online order — use ORBIT20",
+            "🍔 New Cosmic Burger added to the menu!",
+            "⏱️ Average delivery in 30 minutes",
+          ].map((text, i) => (
+            <span key={i} className="text-xs text-primary/80 font-mono tracking-wider">{text}</span>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* ─── HERO ─── */}
+      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0">
           <motion.div style={{ y: y1 }} className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/20 rounded-full blur-[100px]" />
           <motion.div style={{ y: y2 }} className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-[120px]" />
+          <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-40">
+            {[...Array(50)].map((_, i) => (
+              <div
+                key={i}
+                className="absolute rounded-full bg-white animate-pulse"
+                style={{
+                  top: `${Math.random() * 100}%`,
+                  left: `${Math.random() * 100}%`,
+                  width: `${Math.random() * 2 + 1}px`,
+                  height: `${Math.random() * 2 + 1}px`,
+                  animationDelay: `${Math.random() * 3}s`,
+                  animationDuration: `${2 + Math.random() * 3}s`
+                }}
+              />
+            ))}
+          </div>
         </div>
 
-        <div className="container relative z-10 mx-auto px-4 flex flex-col items-center text-center mt-16">
+        <div className="container relative z-10 mx-auto px-4 flex flex-col lg:flex-row items-center gap-16 pt-16">
+          {/* Left — Text */}
+          <div className="flex-1 text-center lg:text-left">
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 mb-6"
+            >
+              <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+              <span className="text-xs text-primary font-mono tracking-widest uppercase">Now Accepting Orders</span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.2, duration: 0.8 }}
+              className="text-5xl md:text-7xl lg:text-8xl font-black uppercase tracking-[0.15em] text-white neon-text mb-6 leading-none"
+            >
+              Orbit<br />Lounge
+            </motion.h1>
+
+            <motion.p
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.4, duration: 0.8 }}
+              className="text-xl md:text-2xl text-muted-foreground font-light tracking-wide max-w-lg mx-auto lg:mx-0 mb-10"
+            >
+              Where every meal is<br />
+              <span className="text-white font-medium">Out of This World.</span>
+            </motion.p>
+
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.6, duration: 0.8 }}
+              className="flex flex-col sm:flex-row gap-4 mb-10 justify-center lg:justify-start"
+            >
+              <Link href="/menu">
+                <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-[0_0_25px_var(--color-primary)] transition-all uppercase tracking-widest text-sm h-14 px-8 w-full sm:w-auto">
+                  Explore Menu <Rocket className="ml-2 w-4 h-4" />
+                </Button>
+              </Link>
+              <Link href="/reserve">
+                <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/5 hover:border-white/40 uppercase tracking-widest text-sm h-14 px-8 w-full sm:w-auto">
+                  Reserve a Table
+                </Button>
+              </Link>
+            </motion.div>
+
+            {/* Stats row */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.9 }}
+              className="flex flex-wrap justify-center lg:justify-start gap-x-8 gap-y-3 text-xs font-mono tracking-widest text-muted-foreground uppercase"
+            >
+              <span className="flex items-center gap-1.5"><Star className="w-4 h-4 text-amber-400 fill-amber-400" /> 4.8 Rating</span>
+              <span className="hidden sm:inline text-white/20">|</span>
+              <span className="flex items-center gap-1.5"><Users className="w-4 h-4 text-primary" /> 12,500+ Guests</span>
+              <span className="hidden sm:inline text-white/20">|</span>
+              <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary" /> 30 min Delivery</span>
+              <span className="hidden sm:inline text-white/20">|</span>
+              <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-primary" /> Premium Location</span>
+            </motion.div>
+          </div>
+
+          {/* Right — 3D Planet */}
           <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
+            initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="relative mb-8"
+            transition={{ duration: 1.2, ease: "easeOut" }}
+            className="flex-shrink-0 relative"
           >
-            {/* Glowing Planet Logo */}
-            <div className="w-32 h-32 md:w-48 md:h-48 relative mx-auto group">
-              {/* Outer Orbit Ring */}
-              <motion.div 
+            <div className="w-64 h-64 md:w-80 md:h-80 relative mx-auto group">
+              {/* Outer ring */}
+              <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-[-20%] rounded-full border border-primary/30 group-hover:border-primary/60 transition-colors"
-                style={{ rotateX: '60deg', rotateY: '20deg' }}
+                className="absolute inset-[-15%] rounded-full border border-primary/30 group-hover:border-primary/60 transition-colors"
+                style={{ rotateX: "60deg", rotateY: "20deg" }}
               >
                 <div className="absolute top-0 left-1/2 w-3 h-3 bg-primary rounded-full shadow-[0_0_15px_var(--color-primary)] -translate-x-1/2 -translate-y-1/2" />
               </motion.div>
-              
-              {/* Inner Planet */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-secondary to-background shadow-[0_0_50px_rgba(0,212,255,0.4)] overflow-hidden">
+
+              {/* Second orbit ring */}
+              <motion.div
+                animate={{ rotate: -360 }}
+                transition={{ duration: 35, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-[-30%] rounded-full border border-primary/10"
+                style={{ rotateX: "70deg", rotateY: "10deg" }}
+              >
+                <div className="absolute bottom-0 right-1/4 w-2 h-2 bg-amber-400 rounded-full shadow-[0_0_10px_#f59e0b]" />
+              </motion.div>
+
+              {/* Planet body */}
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-secondary to-background shadow-[0_0_60px_rgba(0,212,255,0.5),inset_0_0_40px_rgba(0,212,255,0.2)] overflow-hidden">
                 <div className="absolute inset-0 bg-[url('/hero-bg.png')] opacity-50 mix-blend-overlay bg-cover bg-center animate-[spin_60s_linear_infinite]" />
               </div>
+
+              {/* Glow */}
+              <div className="absolute inset-[-10%] rounded-full bg-primary/10 blur-2xl animate-pulse" />
             </div>
-          </motion.div>
-
-          <motion.h1 
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.3, duration: 0.8 }}
-            className="text-5xl md:text-7xl lg:text-8xl font-black uppercase tracking-[0.2em] text-white neon-text mb-6"
-          >
-            Orbit Lounge
-          </motion.h1>
-          
-          <motion.p 
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.8 }}
-            className="text-xl md:text-2xl text-muted-foreground font-light tracking-wide max-w-2xl mx-auto mb-10"
-          >
-            Where Every Meal is Out of This World.
-          </motion.p>
-
-          <motion.div 
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.7, duration: 0.8 }}
-            className="flex flex-col sm:flex-row gap-4 mb-12"
-          >
-            <Link href="/menu">
-              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-[0_0_20px_var(--color-primary)] transition-all uppercase tracking-widest text-sm h-14 px-8 w-full sm:w-auto">
-                Explore Menu <Rocket className="ml-2 w-4 h-4" />
-              </Button>
-            </Link>
-            <Link href="/reserve">
-              <Button variant="outline" size="lg" className="border-primary/50 text-white hover:bg-primary/10 uppercase tracking-widest text-sm h-14 px-8 w-full sm:w-auto">
-                Reserve a Table
-              </Button>
-            </Link>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 0.8 }}
-            className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs md:text-sm font-mono tracking-widest text-muted-foreground uppercase"
-          >
-            <span className="flex items-center gap-1.5"><Star className="w-4 h-4 text-accent fill-accent" /> 4.8 Rating</span>
-            <span className="hidden md:inline text-white/20">|</span>
-            <span className="flex items-center gap-1.5"><Users className="w-4 h-4 text-primary" /> 12,500+ Customers</span>
-            <span className="hidden md:inline text-white/20">|</span>
-            <span className="flex items-center gap-1.5"><Rocket className="w-4 h-4 text-primary" /> 30 min Delivery</span>
-            <span className="hidden md:inline text-white/20">|</span>
-            <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-primary" /> Premium Location</span>
           </motion.div>
         </div>
 
-        {/* Scroll Indicator */}
-        <motion.div 
+        {/* Scroll indicator */}
+        <motion.div
           style={{ opacity }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
         >
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Descend</span>
-          <div className="w-[1px] h-12 bg-gradient-to-b from-primary to-transparent" />
+          <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Scroll</span>
+          <div className="w-[1px] h-10 bg-gradient-to-b from-primary to-transparent" />
         </motion.div>
       </section>
 
-      {/* Stats Section */}
+      {/* ─── OFFER CARDS ─── */}
+      <section className="py-8 bg-background/50 border-y border-white/5">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { icon: Bike, title: "Free Delivery", subtitle: "On orders above ₹500", color: "text-primary", bg: "bg-primary/10 border-primary/20" },
+              { icon: Zap, title: "30 Min Delivery", subtitle: "Lightning fast to your door", color: "text-amber-400", bg: "bg-amber-400/10 border-amber-400/20" },
+              { icon: ShieldCheck, title: "Safe Payments", subtitle: "Card, UPI & Cash on Delivery", color: "text-green-400", bg: "bg-green-400/10 border-green-400/20" },
+              { icon: UtensilsCrossed, title: "Fresh Daily", subtitle: "All items made fresh today", color: "text-purple-400", bg: "bg-purple-400/10 border-purple-400/20" },
+            ].map((card, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className={`flex items-center gap-4 p-4 rounded-2xl border ${card.bg} backdrop-blur`}
+              >
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${card.bg} shrink-0`}>
+                  <card.icon className={`w-6 h-6 ${card.color}`} />
+                </div>
+                <div>
+                  <p className={`font-bold text-sm ${card.color}`}>{card.title}</p>
+                  <p className="text-muted-foreground text-xs">{card.subtitle}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── STATS ─── */}
       {stats && (
-        <section className="py-20 bg-background/50 border-y border-white/5 relative z-10">
+        <section className="py-20 relative">
           <div className="container mx-auto px-4">
-            <motion.div 
+            <motion.div
               variants={containerVariants}
               initial="hidden"
               whileInView="visible"
@@ -143,16 +256,14 @@ export default function Home() {
               className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center"
             >
               {[
-                { label: "Dishes Served", value: stats.totalDishes + "+", icon: ChefHat },
-                { label: "Happy Customers", value: stats.happyCustomers + "+", icon: Users },
-                { label: "Avg Rating", value: stats.avgRating.toFixed(1), icon: Star },
-                { label: "Years Exp", value: stats.yearsOfExperience, icon: Clock }
+                { label: "Dishes Served", value: stats.totalDishes + "+", emoji: "🍽️" },
+                { label: "Happy Customers", value: stats.happyCustomers + "+", emoji: "😄" },
+                { label: "Avg Rating", value: stats.avgRating.toFixed(1), emoji: "⭐" },
+                { label: "Years Active", value: stats.yearsOfExperience, emoji: "🪐" },
               ].map((stat, i) => (
-                <motion.div key={i} variants={itemVariants} className="flex flex-col items-center gap-3 group">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-300">
-                    <stat.icon className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-3xl md:text-4xl font-bold text-white drop-shadow-[0_0_5px_rgba(255,255,255,0.3)]">{stat.value}</h3>
+                <motion.div key={i} variants={itemVariants} className="group">
+                  <div className="text-4xl mb-3 group-hover:scale-110 transition-transform duration-300 inline-block">{stat.emoji}</div>
+                  <h3 className="text-3xl md:text-5xl font-black text-white neon-text mb-2">{stat.value}</h3>
                   <p className="text-xs uppercase tracking-widest text-muted-foreground">{stat.label}</p>
                 </motion.div>
               ))}
@@ -161,139 +272,225 @@ export default function Home() {
         </section>
       )}
 
-      {/* Featured Dishes */}
+      {/* ─── POPULAR DISHES (Horizontal Scroll) ─── */}
+      {popularItems.length > 0 && (
+        <section className="py-16 relative overflow-hidden">
+          <div className="container mx-auto px-4 mb-8 flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl md:text-4xl font-black uppercase tracking-widest text-white mb-2">
+                🔥 Most Popular
+              </h2>
+              <p className="text-muted-foreground text-sm">Customer favourites, ordered again and again</p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => scrollPopular("left")}
+                className="w-10 h-10 rounded-full border border-white/10 hover:border-primary/40 flex items-center justify-center text-muted-foreground hover:text-primary transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => scrollPopular("right")}
+                className="w-10 h-10 rounded-full border border-white/10 hover:border-primary/40 flex items-center justify-center text-muted-foreground hover:text-primary transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={popularRef}
+            className="flex gap-5 overflow-x-auto scrollbar-hide px-4 pb-4"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {popularItems.map((item, i) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, x: 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.05 }}
+                className="relative flex-shrink-0 w-64 bg-card border border-white/8 rounded-2xl overflow-hidden hover:border-primary/40 hover:shadow-[0_0_25px_rgba(0,212,255,0.08)] transition-all group"
+              >
+                <div className="relative h-44 overflow-hidden">
+                  <img
+                    src={item.imageUrl || "/menu-burger.png"}
+                    alt={item.name}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent" />
+
+                  <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+                    {item.isFeatured && (
+                      <Badge className="bg-primary/80 text-[10px] backdrop-blur">
+                        <Sparkles className="w-2.5 h-2.5 mr-1" /> Popular
+                      </Badge>
+                    )}
+                    {item.isVegetarian && (
+                      <Badge className="bg-green-500/80 text-[10px] backdrop-blur border-0">
+                        <Leaf className="w-2.5 h-2.5 mr-1" /> Veg
+                      </Badge>
+                    )}
+                    {item.isSpicy && (
+                      <Badge className="bg-red-500/80 text-[10px] backdrop-blur border-0">
+                        <Flame className="w-2.5 h-2.5 mr-1" /> Spicy
+                      </Badge>
+                    )}
+                  </div>
+
+                  {item.rating && (
+                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/50 backdrop-blur px-2 py-0.5 rounded-full border border-white/10">
+                      <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+                      <span className="text-white text-xs font-bold">{item.rating.toFixed(1)}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-4">
+                  <h3 className="font-bold text-white text-sm leading-tight mb-1 line-clamp-1">{item.name}</h3>
+                  <p className="text-muted-foreground text-xs line-clamp-2 mb-3">{item.description}</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-primary font-black font-mono text-base">₹{item.price.toFixed(0)}</span>
+                    <button
+                      onClick={() => handleAddToCart(item)}
+                      className="w-8 h-8 rounded-full bg-primary flex items-center justify-center hover:shadow-[0_0_12px_var(--color-primary)] transition-all hover:scale-110"
+                    >
+                      <Plus className="w-4 h-4 text-primary-foreground" />
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="container mx-auto px-4 mt-6 text-center">
+            <Link href="/menu">
+              <Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/10">
+                View Full Menu <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* ─── FEATURED DISHES ─── */}
       {featured && featured.featuredItems.length > 0 && (
-        <section className="py-32 relative">
+        <section className="py-20 relative">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-5xl font-bold uppercase tracking-widest text-white mb-4">Galactic Favorites</h2>
-              <div className="w-24 h-1 bg-primary mx-auto shadow-[0_0_10px_var(--color-primary)]" />
+            <div className="text-center mb-12">
+              <p className="text-primary font-mono tracking-widest text-xs uppercase mb-2">Chef's Selection</p>
+              <h2 className="text-3xl md:text-5xl font-black uppercase tracking-widest text-white mb-4">Galactic Favorites</h2>
+              <div className="w-20 h-1 bg-primary mx-auto shadow-[0_0_10px_var(--color-primary)]" />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {featured.featuredItems.slice(0, 3).map((item, i) => (
-                <motion.div 
+                <motion.div
                   key={item.id}
                   initial={{ opacity: 0, y: 50 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.2 }}
-                  className="group relative bg-card border border-white/10 rounded-2xl overflow-hidden hover:border-primary/50 transition-colors"
+                  transition={{ delay: i * 0.15 }}
+                  className="group relative bg-card border border-white/8 rounded-2xl overflow-hidden hover:border-primary/40 transition-all hover:shadow-[0_0_30px_rgba(0,212,255,0.1)]"
                 >
-                  <div className="aspect-[4/3] relative overflow-hidden">
-                    <img 
-                      src={item.imageUrl || (i === 0 ? "/food-1.png" : i === 1 ? "/food-2.png" : `/menu-burger.png`)} 
+                  <div className="aspect-[16/9] relative overflow-hidden">
+                    <img
+                      src={item.imageUrl || (i === 0 ? "/food-1.png" : "/menu-burger.png")}
                       alt={item.name}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-80" />
-                    <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground">
+                    <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+                    <Badge className="absolute top-4 right-4 bg-primary text-primary-foreground border-0">
                       <Sparkles className="w-3 h-3 mr-1" /> Featured
                     </Badge>
                   </div>
-                  
-                  <div className="p-6 relative z-10 -mt-12">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="text-xl font-bold text-white">{item.name}</h3>
-                      <span className="text-primary font-mono font-bold">Rs. {item.price.toFixed(2)}</span>
+
+                  <div className="p-6 relative z-10 -mt-8">
+                    <div className="flex justify-between items-start mb-2 gap-2">
+                      <h3 className="text-xl font-bold text-white leading-tight">{item.name}</h3>
+                      <span className="text-primary font-mono font-black text-lg shrink-0">₹{item.price.toFixed(0)}</span>
                     </div>
-                    <p className="text-muted-foreground text-sm line-clamp-2 mb-4">{item.description}</p>
-                    
-                    <Link href={`/menu?search=${item.name}`}>
-                      <Button variant="ghost" className="w-full group/btn hover:bg-primary/20 hover:text-primary">
-                        View Details <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
-                      </Button>
-                    </Link>
+                    <p className="text-muted-foreground text-sm line-clamp-2 mb-5">{item.description}</p>
+
+                    <button
+                      onClick={() => handleAddToCart(item)}
+                      className="w-full h-11 rounded-xl bg-primary/10 border border-primary/30 text-primary text-sm font-medium tracking-wider hover:bg-primary hover:text-primary-foreground transition-all flex items-center justify-center gap-2"
+                    >
+                      <ShoppingCart className="w-4 h-4" /> Add to Cart
+                    </button>
                   </div>
                 </motion.div>
               ))}
-            </div>
-            
-            <div className="mt-12 text-center">
-              <Link href="/menu">
-                <Button variant="outline" size="lg" className="border-primary/30 text-white hover:bg-primary/10">
-                  View Full Menu <ChevronRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
             </div>
           </div>
         </section>
       )}
 
-      {/* Restaurant Feature */}
-      <section className="py-32 relative overflow-hidden">
-        <div className="absolute inset-0 bg-secondary/10" />
-        
+      {/* ─── RESTAURANT FEATURE ─── */}
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-secondary/5" />
         <div className="container mx-auto px-4 relative z-10">
           <div className="flex flex-col lg:flex-row items-center gap-16">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               className="flex-1 relative"
             >
-              <div className="aspect-square md:aspect-video lg:aspect-square rounded-2xl overflow-hidden border border-white/10 relative group">
-                <img 
-                  src="/orbit-lounge-restaurant.png" 
-                  alt="Orbit Lounge Restaurant" 
+              <div className="rounded-2xl overflow-hidden border border-white/10 relative group aspect-video">
+                <img
+                  src="/orbit-lounge-restaurant.png"
+                  alt="Orbit Lounge Restaurant"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 border-[2px] border-primary/20 rounded-2xl pointer-events-none" />
-                
-                {/* Play Button Overlay (Decorative) */}
-                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                  <div className="w-20 h-20 rounded-full bg-primary/80 backdrop-blur flex items-center justify-center pl-2">
-                    <Play className="w-8 h-8 text-white" />
-                  </div>
+                <div className="absolute inset-0 border-2 border-primary/20 rounded-2xl pointer-events-none" />
+
+                {/* Rating overlay */}
+                <div className="absolute bottom-4 left-4 flex items-center gap-2 bg-black/70 backdrop-blur px-4 py-2 rounded-xl border border-white/10">
+                  <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                  <span className="text-white font-bold text-sm">4.8</span>
+                  <span className="text-muted-foreground text-xs">• 2,400+ reviews</span>
                 </div>
               </div>
-              
-              {/* Decorative elements */}
-              <div className="absolute -top-4 -left-4 w-24 h-24 border-t-2 border-l-2 border-primary/50" />
-              <div className="absolute -bottom-4 -right-4 w-24 h-24 border-b-2 border-r-2 border-primary/50" />
+              <div className="absolute -top-4 -left-4 w-20 h-20 border-t-2 border-l-2 border-primary/40" />
+              <div className="absolute -bottom-4 -right-4 w-20 h-20 border-b-2 border-r-2 border-primary/40" />
             </motion.div>
-            
-            <motion.div 
+
+            <motion.div
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="flex-1 space-y-8"
+              className="flex-1 space-y-7"
             >
               <div>
-                <h4 className="text-primary tracking-widest uppercase text-sm mb-2 font-mono">The Experience</h4>
-                <h2 className="text-4xl md:text-5xl font-bold text-white uppercase tracking-wider mb-6">A Cosmic Culinary Journey</h2>
-                <p className="text-muted-foreground leading-relaxed text-lg mb-4">
+                <p className="text-primary tracking-widest uppercase text-xs mb-3 font-mono">The Experience</p>
+                <h2 className="text-4xl md:text-5xl font-black text-white uppercase tracking-wider mb-5 leading-tight">
+                  A Cosmic Culinary Journey
+                </h2>
+                <p className="text-muted-foreground leading-relaxed text-lg">
                   Step out of the ordinary and into the extraordinary. Orbit Lounge combines avant-garde gastronomy with an immersive astronomical atmosphere.
                 </p>
-                <p className="text-muted-foreground leading-relaxed">
-                  Bathed in warm amber lighting against deep cosmic blacks, our modern dining space offers a sanctuary for those seeking flavors that transcend planetary boundaries.
-                </p>
               </div>
-              
+
               <ul className="space-y-4">
-                <li className="flex items-center gap-4 text-white">
-                  <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="font-medium tracking-wide">Molecular Gastronomy Techniques</span>
-                </li>
-                <li className="flex items-center gap-4 text-white">
-                  <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                    <Star className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="font-medium tracking-wide">Award-winning Celestial Mixology</span>
-                </li>
-                <li className="flex items-center gap-4 text-white">
-                  <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                    <MapPin className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="font-medium tracking-wide">Premium Downtown Location</span>
-                </li>
+                {[
+                  { icon: Sparkles, text: "Molecular Gastronomy Techniques" },
+                  { icon: Star, text: "Award-winning Celestial Mixology" },
+                  { icon: MapPin, text: "Premium Downtown Location" },
+                  { icon: ShieldCheck, text: "Hygienic & FSSAI Certified Kitchen" },
+                ].map((f, i) => (
+                  <li key={i} className="flex items-center gap-4 text-white">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                      <f.icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <span className="font-medium tracking-wide">{f.text}</span>
+                  </li>
+                ))}
               </ul>
-              
+
               <Link href="/reserve">
-                <Button className="bg-white text-black hover:bg-gray-200 mt-4 px-8">
-                  Book Your Journey
+                <Button className="bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-[0_0_20px_var(--color-primary)] mt-2 px-8 h-12 transition-all">
+                  Book Your Table <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
             </motion.div>
@@ -301,54 +498,49 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials */}
+      {/* ─── REVIEWS ─── */}
       {featured && featured.latestReviews.length > 0 && (
-        <section className="py-32 relative">
+        <section className="py-20 relative">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-5xl font-bold uppercase tracking-widest text-white mb-4">Transmission Logs</h2>
-              <div className="w-24 h-1 bg-primary mx-auto shadow-[0_0_10px_var(--color-primary)]" />
+            <div className="text-center mb-12">
+              <p className="text-primary font-mono tracking-widest text-xs uppercase mb-2">What People Say</p>
+              <h2 className="text-3xl md:text-5xl font-black uppercase tracking-widest text-white mb-4">Cosmic Logs</h2>
+              <div className="w-20 h-1 bg-primary mx-auto shadow-[0_0_10px_var(--color-primary)]" />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {featured.latestReviews.slice(0, 3).map((review, i) => (
-                <motion.div 
+                <motion.div
                   key={review.id}
                   initial={{ opacity: 0, scale: 0.9 }}
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="bg-card/50 backdrop-blur border border-white/5 p-8 rounded-2xl relative"
+                  className="bg-card/50 backdrop-blur border border-white/8 p-7 rounded-2xl relative hover:border-primary/20 transition-colors"
                 >
-                  <div className="flex gap-1 mb-4">
+                  <div className="flex gap-0.5 mb-4">
                     {[...Array(5)].map((_, idx) => (
-                      <Star 
-                        key={idx} 
-                        className={`w-4 h-4 ${idx < review.rating ? 'text-accent fill-accent' : 'text-muted-foreground'}`} 
-                      />
+                      <Star key={idx} className={`w-4 h-4 ${idx < review.rating ? "text-amber-400 fill-amber-400" : "text-muted-foreground"}`} />
                     ))}
                   </div>
                   <p className="text-white/80 italic mb-6 leading-relaxed">"{review.comment}"</p>
-                  
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-white font-bold uppercase border border-primary/30">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white font-bold uppercase text-sm">
                       {review.customerName.charAt(0)}
                     </div>
                     <div>
                       <p className="font-bold text-white text-sm">{review.customerName}</p>
-                      {review.menuItemName && (
-                        <p className="text-xs text-primary font-mono">{review.menuItemName}</p>
-                      )}
+                      {review.menuItemName && <p className="text-xs text-primary font-mono">{review.menuItemName}</p>}
                     </div>
                   </div>
                 </motion.div>
               ))}
             </div>
-            
-            <div className="mt-12 text-center">
+
+            <div className="mt-10 text-center">
               <Link href="/reviews">
                 <Button variant="link" className="text-primary hover:text-primary/80 uppercase tracking-widest">
-                  Read All Logs <ArrowRight className="w-4 h-4 ml-2" />
+                  Read All Reviews <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
             </div>

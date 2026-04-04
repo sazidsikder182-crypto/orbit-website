@@ -1,6 +1,7 @@
 import React, { ReactNode } from "react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import CartDrawer from "@/components/ui/CartDrawer";
 import { motion } from "framer-motion";
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -12,6 +13,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
       </div>
 
+      <CartDrawer />
       <Navbar />
       <main className="flex-1 flex flex-col">
         <motion.div
