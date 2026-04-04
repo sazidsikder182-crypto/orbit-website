@@ -175,6 +175,35 @@ export interface RestaurantStats {
   totalOrders: number;
 }
 
+export type ProcessPaymentBodyPaymentMethod =
+  (typeof ProcessPaymentBodyPaymentMethod)[keyof typeof ProcessPaymentBodyPaymentMethod];
+
+export const ProcessPaymentBodyPaymentMethod = {
+  card: "card",
+  upi: "upi",
+  "cash-on-delivery": "cash-on-delivery",
+} as const;
+
+export interface ProcessPaymentBody {
+  orderId: number;
+  paymentMethod: ProcessPaymentBodyPaymentMethod;
+  cardNumber?: string;
+  cardExpiry?: string;
+  cardCvv?: string;
+  cardName?: string;
+  upiId?: string;
+  amount: number;
+}
+
+export interface PaymentResult {
+  success: boolean;
+  transactionId: string;
+  paymentMethod: string;
+  amount: number;
+  message: string;
+  orderId: number;
+}
+
 export type GetMenuItemsParams = {
   categoryId?: number;
   featured?: boolean;

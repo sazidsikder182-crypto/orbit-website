@@ -240,6 +240,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/Review"
 
+  /payments:
+    post:
+      operationId: processPayment
+      tags: [orders]
+      summary: Process payment for an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProcessPaymentBody"
+      responses:
+        "200":
+          description: Payment result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentResult"
+
   /featured:
     get:
       operationId: getFeatured
@@ -522,3 +541,42 @@ components:
         totalOrders:
           type: integer
       required: [totalDishes, happyCustomers, yearsOfExperience, avgRating, totalOrders]
+
+    ProcessPaymentBody:
+      type: object
+      properties:
+        orderId:
+          type: integer
+        paymentMethod:
+          type: string
+          enum: [card, upi, cash-on-delivery]
+        cardNumber:
+          type: string
+        cardExpiry:
+          type: string
+        cardCvv:
+          type: string
+        cardName:
+          type: string
+        upiId:
+          type: string
+        amount:
+          type: number
+      required: [orderId, paymentMethod, amount]
+
+    PaymentResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        transactionId:
+          type: string
+        paymentMethod:
+          type: string
+        amount:
+          type: number
+        message:
+          type: string
+        orderId:
+          type: integer
+      required: [success, transactionId, paymentMethod, amount, message, orderId]

@@ -6,6 +6,7 @@ import { CartProvider } from "@/lib/CartContext";
 
 import Layout from "@/components/layout/Layout";
 import Home from "@/pages/home";
+import About from "@/pages/about";
 import Menu from "@/pages/menu";
 import Order from "@/pages/order";
 import TrackOrder from "@/pages/track";
@@ -20,6 +21,7 @@ function Router() {
     <Layout>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/about" component={About} />
         <Route path="/menu" component={Menu} />
         <Route path="/order" component={Order} />
         <Route path="/track/:id" component={TrackOrder} />

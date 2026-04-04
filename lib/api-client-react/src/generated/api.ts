@@ -27,6 +27,8 @@ import type {
   MenuCategory,
   MenuItem,
   Order,
+  PaymentResult,
+  ProcessPaymentBody,
   Reservation,
   RestaurantStats,
   Review,
@@ -1043,6 +1045,92 @@ export const useCreateReview = <
   TContext
 > => {
   return useMutation(getCreateReviewMutationOptions(options));
+};
+
+/**
+ * @summary Process payment for an order
+ */
+export const getProcessPaymentUrl = () => {
+  return `/api/payments`;
+};
+
+export const processPayment = async (
+  processPaymentBody: ProcessPaymentBody,
+  options?: RequestInit,
+): Promise<PaymentResult> => {
+  return customFetch<PaymentResult>(getProcessPaymentUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(processPaymentBody),
+  });
+};
+
+export const getProcessPaymentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof processPayment>>,
+    TError,
+    { data: BodyType<ProcessPaymentBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof processPayment>>,
+  TError,
+  { data: BodyType<ProcessPaymentBody> },
+  TContext
+> => {
+  const mutationKey = ["processPayment"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof processPayment>>,
+    { data: BodyType<ProcessPaymentBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return processPayment(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ProcessPaymentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof processPayment>>
+>;
+export type ProcessPaymentMutationBody = BodyType<ProcessPaymentBody>;
+export type ProcessPaymentMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Process payment for an order
+ */
+export const useProcessPayment = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof processPayment>>,
+    TError,
+    { data: BodyType<ProcessPaymentBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof processPayment>>,
+  TError,
+  { data: BodyType<ProcessPaymentBody> },
+  TContext
+> => {
+  return useMutation(getProcessPaymentMutationOptions(options));
 };
 
 /**

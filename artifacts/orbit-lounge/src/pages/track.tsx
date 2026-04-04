@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useGetOrder, OrderStatus } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Loader2, ArrowLeft, Package, ChefHat, Rocket, CheckCircle2, Clock } from "lucide-react";
+import { Loader2, ArrowLeft, Package, ChefHat, Rocket, CheckCircle2, Clock, AlertTriangle } from "lucide-react";
 
 export default function TrackOrder() {
   const params = useParams();
@@ -105,7 +105,7 @@ export default function TrackOrder() {
             {isCancelled ? (
               <div className="text-center py-12">
                 <div className="w-20 h-20 rounded-full bg-destructive/20 border border-destructive/50 flex items-center justify-center mx-auto mb-6">
-                  <span className="text-3xl">⚠️</span>
+                  <AlertTriangle className="w-10 h-10 text-destructive" />
                 </div>
                 <h2 className="text-2xl font-bold text-destructive uppercase tracking-widest mb-2">Mission Aborted</h2>
                 <p className="text-muted-foreground">This order has been cancelled.</p>
@@ -179,7 +179,7 @@ export default function TrackOrder() {
                     <p className="text-white font-medium">{item.name}</p>
                     <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
                   </div>
-                  <span className="text-primary font-mono">${(item.price * item.quantity).toFixed(2)}</span>
+                  <span className="text-primary font-mono font-bold">Rs. {(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -187,7 +187,7 @@ export default function TrackOrder() {
             <div className="space-y-2 pt-4 border-t border-white/10">
               <div className="flex justify-between text-muted-foreground text-sm">
                 <span>Total Payload</span>
-                <span className="text-white font-mono font-bold text-lg">${order.total.toFixed(2)}</span>
+                <span className="text-white font-mono font-bold text-lg">Rs. {order.total.toFixed(2)}</span>
               </div>
             </div>
           </div>

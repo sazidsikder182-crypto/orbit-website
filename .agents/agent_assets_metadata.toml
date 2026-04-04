@@ -36,3 +36,27 @@ id = "d3WM08jGInwK5F4x6ilqQ"
 uri = "file://artifacts/orbit-lounge/public/menu-dessert.png"
 type = "image"
 title = "Starlight Dessert plate"
+
+[[generated]]
+id = "vEHV3LCITaPVdCdDMvA-3"
+uri = "file://artifacts/orbit-lounge/public/interior-1.png"
+type = "image"
+title = "Space themed restaurant interior"
+
+[[generated]]
+id = "kuCelmxvL2rfGq3d4tc1-"
+uri = "file://artifacts/orbit-lounge/public/interior-2.png"
+type = "image"
+title = "Space themed restaurant balcony"
+
+[[generated]]
+id = "7AV0DaNY5zTGBEos3QBvO"
+uri = "file://artifacts/orbit-lounge/public/food-1.png"
+type = "image"
+title = "Cosmic themed gourmet food"
+
+[[generated]]
+id = "CRimB0N4dudreCFTwdf-u"
+uri = "file://artifacts/orbit-lounge/public/food-2.png"
+type = "image"
+title = "Cosmic themed dessert"

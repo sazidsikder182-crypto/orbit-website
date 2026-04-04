@@ -5,6 +5,7 @@ import ordersRouter from "./orders";
 import reservationsRouter from "./reservations";
 import reviewsRouter from "./reviews";
 import featuredRouter from "./featured";
+import paymentsRouter from "./payments";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use("/orders", ordersRouter);
 router.use("/reservations", reservationsRouter);
 router.use("/reviews", reviewsRouter);
 router.use(featuredRouter);
+router.use("/payments", paymentsRouter);
 
 export default router;

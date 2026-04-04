@@ -279,6 +279,29 @@ export const CreateReviewBody = zod.object({
 });
 
 /**
+ * @summary Process payment for an order
+ */
+export const ProcessPaymentBody = zod.object({
+  orderId: zod.number(),
+  paymentMethod: zod.enum(["card", "upi", "cash-on-delivery"]),
+  cardNumber: zod.string().optional(),
+  cardExpiry: zod.string().optional(),
+  cardCvv: zod.string().optional(),
+  cardName: zod.string().optional(),
+  upiId: zod.string().optional(),
+  amount: zod.number(),
+});
+
+export const ProcessPaymentResponse = zod.object({
+  success: zod.boolean(),
+  transactionId: zod.string(),
+  paymentMethod: zod.string(),
+  amount: zod.number(),
+  message: zod.string(),
+  orderId: zod.number(),
+});
+
+/**
  * @summary Get featured dishes and restaurant highlights
  */
 export const GetFeaturedResponse = zod.object({

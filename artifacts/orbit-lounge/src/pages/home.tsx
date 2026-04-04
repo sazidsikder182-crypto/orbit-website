@@ -91,7 +91,7 @@ export default function Home() {
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.7, duration: 0.8 }}
-            className="flex flex-col sm:flex-row gap-4"
+            className="flex flex-col sm:flex-row gap-4 mb-12"
           >
             <Link href="/menu">
               <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-[0_0_20px_var(--color-primary)] transition-all uppercase tracking-widest text-sm h-14 px-8 w-full sm:w-auto">
@@ -103,6 +103,21 @@ export default function Home() {
                 Reserve a Table
               </Button>
             </Link>
+          </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1, duration: 0.8 }}
+            className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs md:text-sm font-mono tracking-widest text-muted-foreground uppercase"
+          >
+            <span className="flex items-center gap-1.5"><Star className="w-4 h-4 text-accent fill-accent" /> 4.8 Rating</span>
+            <span className="hidden md:inline text-white/20">|</span>
+            <span className="flex items-center gap-1.5"><Users className="w-4 h-4 text-primary" /> 12,500+ Customers</span>
+            <span className="hidden md:inline text-white/20">|</span>
+            <span className="flex items-center gap-1.5"><Rocket className="w-4 h-4 text-primary" /> 30 min Delivery</span>
+            <span className="hidden md:inline text-white/20">|</span>
+            <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-primary" /> Premium Location</span>
           </motion.div>
         </div>
 
@@ -167,7 +182,7 @@ export default function Home() {
                 >
                   <div className="aspect-[4/3] relative overflow-hidden">
                     <img 
-                      src={item.imageUrl || `/menu-burger.png`} 
+                      src={item.imageUrl || (i === 0 ? "/food-1.png" : i === 1 ? "/food-2.png" : `/menu-burger.png`)} 
                       alt={item.name}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
@@ -180,7 +195,7 @@ export default function Home() {
                   <div className="p-6 relative z-10 -mt-12">
                     <div className="flex justify-between items-start mb-2">
                       <h3 className="text-xl font-bold text-white">{item.name}</h3>
-                      <span className="text-primary font-mono">${item.price.toFixed(2)}</span>
+                      <span className="text-primary font-mono font-bold">Rs. {item.price.toFixed(2)}</span>
                     </div>
                     <p className="text-muted-foreground text-sm line-clamp-2 mb-4">{item.description}</p>
                     

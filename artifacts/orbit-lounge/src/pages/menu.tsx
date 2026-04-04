@@ -182,7 +182,7 @@ export default function Menu() {
                     <div className="p-6 flex-1 flex flex-col relative z-10 -mt-10">
                       <div className="flex justify-between items-start mb-2 gap-4">
                         <h3 className="font-bold text-lg text-white leading-tight">{item.name}</h3>
-                        <span className="text-primary font-mono font-bold text-lg shrink-0">${item.price.toFixed(2)}</span>
+                        <span className="text-primary font-mono font-bold text-lg shrink-0">Rs. {item.price.toFixed(2)}</span>
                       </div>
                       
                       <p className="text-sm text-muted-foreground mb-6 flex-1">{item.description}</p>

@@ -13,6 +13,7 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Home" },
+    { href: "/about", label: "About" },
     { href: "/menu", label: "Menu" },
     { href: "/reserve", label: "Reservations" },
     { href: "/reviews", label: "Reviews" },
