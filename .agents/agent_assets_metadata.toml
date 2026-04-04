@@ -1,0 +1,38 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "HQWDQcrbajJMiR10FdUt7"
+uri = "file://artifacts/orbit-lounge/public/hero-bg.png"
+type = "image"
+title = "Cosmic space restaurant hero background"
+
+[[generated]]
+id = "qir11S2dlj9LDqQbKHHzI"
+uri = "file://artifacts/orbit-lounge/public/menu-burger.png"
+type = "image"
+title = "Nebula Burger cosmic plating"
+
+[[generated]]
+id = "2CTC5n9-AfPH3kfV5cB04"
+uri = "file://artifacts/orbit-lounge/public/menu-salad.png"
+type = "image"
+title = "Supernova Salad space plating"
+
+[[generated]]
+id = "jR1tKqm3aI45OHpSnLW61"
+uri = "file://artifacts/orbit-lounge/public/menu-cocktail.png"
+type = "image"
+title = "Galaxy Cocktail drink"
+
+[[generated]]
+id = "bDwiXMapsvOHFHWOM4CCf"
+uri = "file://artifacts/orbit-lounge/public/menu-steak.png"
+type = "image"
+title = "Meteorite Steak cosmic plating"
+
+[[generated]]
+id = "d3WM08jGInwK5F4x6ilqQ"
+uri = "file://artifacts/orbit-lounge/public/menu-dessert.png"
+type = "image"
+title = "Starlight Dessert plate"

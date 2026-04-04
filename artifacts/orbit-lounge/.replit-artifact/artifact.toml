@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Orbit Lounge Restaurant"
+version = "1.0.0"
+id = "artifacts/orbit-lounge"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24117
+
+[services.development]
+run = "pnpm --filter @workspace/orbit-lounge run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/orbit-lounge", "run", "build" ]
+publicDir = "artifacts/orbit-lounge/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24117"
+BASE_PATH = "/"
