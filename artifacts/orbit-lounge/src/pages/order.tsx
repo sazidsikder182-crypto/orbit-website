@@ -52,9 +52,33 @@ export default function OrderPage() {
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
   const [isFlipped, setIsFlipped] = useState(false);
-  
+
   // UPI state
   const [upiId, setUpiId] = useState("");
+
+  // Promo code state
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<{ code: string; label: string; discount: number; isFreeDelivery: boolean } | null>(null);
+  const [promoError, setPromoError] = useState("");
+
+  const PROMO_CODES: Record<string, { label: string; discount: number; isFreeDelivery: boolean; minOrder?: number }> = {
+    ORBIT20: { label: "20% Off", discount: 0.20, isFreeDelivery: false },
+    FIRST50: { label: "₹50 Off", discount: 50, isFreeDelivery: false, minOrder: 399 },
+    SPACE: { label: "Free Delivery", discount: 0, isFreeDelivery: true },
+  };
+
+  const applyPromo = () => {
+    const code = promoInput.trim().toUpperCase();
+    const promo = PROMO_CODES[code];
+    setPromoError("");
+    if (!promo) { setPromoError("Invalid promo code. Try ORBIT20, FIRST50, or SPACE."); return; }
+    if (promo.minOrder && total < promo.minOrder) { setPromoError(`Minimum order of ₹${promo.minOrder} required.`); return; }
+    const discountAmt = promo.discount < 1 ? total * promo.discount : promo.discount;
+    setAppliedPromo({ code, label: promo.label, discount: discountAmt, isFreeDelivery: promo.isFreeDelivery });
+    toast({ title: "Promo Applied! 🎉", description: `${promo.label} applied to your order.` });
+  };
+
+  const removePromo = () => { setAppliedPromo(null); setPromoInput(""); setPromoError(""); };
 
   const form = useForm<z.infer<typeof detailsSchema>>({
     resolver: zodResolver(detailsSchema),
@@ -67,9 +91,10 @@ export default function OrderPage() {
     },
   });
 
-  const deliveryFee = orderType === "delivery" ? 50 : 0;
-  const tax = total * 0.08;
-  const finalTotal = total + deliveryFee + tax;
+  const deliveryFee = (orderType === "delivery" && !appliedPromo?.isFreeDelivery) ? 50 : 0;
+  const promoDiscount = appliedPromo?.discount ?? 0;
+  const tax = (total - promoDiscount) * 0.08;
+  const finalTotal = Math.max(0, total - promoDiscount) + deliveryFee + tax;
 
   const handleStep1Next = () => {
     if (items.length === 0) {
@@ -275,25 +300,75 @@ export default function OrderPage() {
                 </div>
                 
                 <Separator className="bg-white/10 mb-6" />
+
+                {/* Promo Code */}
+                <div className="mb-6">
+                  {appliedPromo ? (
+                    <div className="flex items-center justify-between bg-green-500/10 border border-green-500/30 rounded-xl px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="text-green-400 text-lg">🎉</span>
+                        <div>
+                          <p className="text-green-400 font-bold text-sm font-mono">{appliedPromo.code}</p>
+                          <p className="text-xs text-muted-foreground">{appliedPromo.label} applied</p>
+                        </div>
+                      </div>
+                      <button onClick={removePromo} className="text-muted-foreground hover:text-red-400 text-xs">
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="Enter promo code (e.g. ORBIT20)"
+                          value={promoInput}
+                          onChange={(e) => { setPromoInput(e.target.value.toUpperCase()); setPromoError(""); }}
+                          onKeyDown={(e) => e.key === "Enter" && applyPromo()}
+                          className="h-11 bg-background border-white/10 text-white placeholder:text-muted-foreground font-mono uppercase"
+                        />
+                        <Button
+                          onClick={applyPromo}
+                          variant="outline"
+                          className="h-11 border-primary/40 text-primary hover:bg-primary/10 shrink-0 px-5"
+                        >
+                          Apply
+                        </Button>
+                      </div>
+                      {promoError && <p className="text-red-400 text-xs pl-1">{promoError}</p>}
+                      <p className="text-xs text-muted-foreground pl-1">Try: ORBIT20 · FIRST50 · SPACE</p>
+                    </div>
+                  )}
+                </div>
+
                 <div className="space-y-3 mb-8">
                   <div className="flex justify-between text-muted-foreground text-sm">
                     <span>Subtotal</span>
-                    <span className="text-white font-mono">Rs. {total.toFixed(2)}</span>
+                    <span className="text-white font-mono">₹{total.toFixed(2)}</span>
                   </div>
+                  {promoDiscount > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-green-400">Promo Discount ({appliedPromo?.code})</span>
+                      <span className="text-green-400 font-mono">-₹{promoDiscount.toFixed(2)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-muted-foreground text-sm">
                     <span>Tax (8%)</span>
-                    <span className="text-white font-mono">Rs. {tax.toFixed(2)}</span>
+                    <span className="text-white font-mono">₹{tax.toFixed(2)}</span>
                   </div>
                   {orderType === "delivery" && (
                     <div className="flex justify-between text-muted-foreground text-sm">
                       <span>Interstellar Delivery</span>
-                      <span className="text-white font-mono">Rs. {deliveryFee.toFixed(2)}</span>
+                      {appliedPromo?.isFreeDelivery ? (
+                        <span className="text-green-400 font-mono font-bold">FREE</span>
+                      ) : (
+                        <span className="text-white font-mono">₹{deliveryFee.toFixed(2)}</span>
+                      )}
                     </div>
                   )}
                   <div className="flex justify-between text-white font-bold text-xl pt-4 border-t border-white/10 mt-4">
                     <span>Total</span>
                     <span className="text-primary font-mono drop-shadow-[0_0_5px_rgba(0,212,255,0.5)]">
-                      Rs. {finalTotal.toFixed(2)}
+                      ₹{finalTotal.toFixed(2)}
                     </span>
                   </div>
                 </div>

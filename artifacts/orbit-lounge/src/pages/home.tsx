@@ -1,10 +1,10 @@
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Link } from "wouter";
 import {
   ArrowRight, Star, Clock, MapPin, Users, Rocket, Sparkles,
   ChevronRight, ChevronLeft, Zap, ShieldCheck, Bike, UtensilsCrossed,
-  Flame, Leaf, Plus, ShoppingCart
+  Flame, Leaf, Plus, ShoppingCart, Timer, BookOpen, ChefHat
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +26,29 @@ export default function Home() {
   const { toast } = useToast();
 
   const popularItems = allItems?.filter(i => i.rating && i.rating >= 4.5).slice(0, 8) ?? [];
+
+  // Countdown to midnight for daily specials
+  const [timeLeft, setTimeLeft] = useState({ h: 0, m: 0, s: 0 });
+  useEffect(() => {
+    const tick = () => {
+      const now = new Date();
+      const midnight = new Date(); midnight.setHours(24, 0, 0, 0);
+      const diff = Math.max(0, midnight.getTime() - now.getTime());
+      setTimeLeft({ h: Math.floor(diff / 3600000), m: Math.floor((diff % 3600000) / 60000), s: Math.floor((diff % 60000) / 1000) });
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  const dailySpecials = [
+    { emoji: "🍔", name: "Nebula Double Stack", desc: "2 premium beef patties, cosmic sauce, cheddar, caramelised onions", price: 349, original: 449, left: 8, badge: "BESTSELLER" },
+    { emoji: "🦞", name: "Orbital Lobster Bisque", desc: "Creamy saffron-infused bisque with butter-poached claw meat", price: 549, original: 699, left: 5, badge: "CHEF'S PICK" },
+    { emoji: "🍕", name: "Supernova Truffle Pizza", desc: "12\" wood-fired with black truffle oil, mushrooms & ricotta", price: 499, original: 599, left: 12, badge: "LIMITED" },
+    { emoji: "🍮", name: "Comet Crème Brûlée", desc: "Vanilla custard with gold-leaf caramel crust & berries", price: 199, original: 249, left: 15, badge: "SWEET DEAL" },
+  ];
 
   const handleAddToCart = (item: any) => {
     addToCart(item, 1);
@@ -494,6 +517,161 @@ export default function Home() {
                 </Button>
               </Link>
             </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── DAILY SPECIALS ─── */}
+      <section className="py-20 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-amber-500/3 via-transparent to-transparent pointer-events-none" />
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 gap-4">
+            <div>
+              <p className="text-amber-400 font-mono tracking-widest text-xs uppercase mb-2 flex items-center gap-2">
+                <Timer className="w-3 h-3" /> Today Only
+              </p>
+              <h2 className="text-3xl md:text-5xl font-black uppercase tracking-widest text-white">Daily Specials</h2>
+              <p className="text-muted-foreground text-sm mt-2">Hand-picked by our chefs. Limited portions available.</p>
+            </div>
+            {/* Countdown */}
+            <div className="bg-black/30 border border-amber-400/20 rounded-2xl px-6 py-4 text-center shrink-0">
+              <p className="text-xs text-amber-400 font-mono uppercase tracking-widest mb-2">Offer Ends In</p>
+              <div className="flex items-center gap-3">
+                {[{ v: timeLeft.h, l: "HRS" }, { v: timeLeft.m, l: "MIN" }, { v: timeLeft.s, l: "SEC" }].map((t, i) => (
+                  <React.Fragment key={i}>
+                    <div className="text-center">
+                      <div className="text-3xl font-black text-white font-mono w-12">{pad(t.v)}</div>
+                      <div className="text-[9px] text-amber-400 tracking-widest">{t.l}</div>
+                    </div>
+                    {i < 2 && <span className="text-amber-400 text-2xl font-bold -mt-2">:</span>}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {dailySpecials.map((special, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="bg-card border border-white/8 rounded-2xl p-5 hover:border-amber-400/30 transition-all group relative overflow-hidden"
+              >
+                <div className="absolute top-3 right-3">
+                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-black tracking-widest">
+                    {special.badge}
+                  </span>
+                </div>
+                <div className="text-4xl mb-4">{special.emoji}</div>
+                <h3 className="font-bold text-white text-sm mb-2 leading-tight pr-14">{special.name}</h3>
+                <p className="text-muted-foreground text-xs mb-4 leading-relaxed">{special.desc}</p>
+
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-amber-400 font-black font-mono text-lg">₹{special.price}</span>
+                  <span className="text-muted-foreground text-xs line-through">₹{special.original}</span>
+                  <span className="text-green-400 text-xs font-bold ml-auto">
+                    {Math.round(((special.original - special.price) / special.original) * 100)}% OFF
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-muted-foreground">
+                    <span className="text-amber-400 font-bold">{special.left}</span> left
+                  </p>
+                  <Link href="/menu">
+                    <button className="text-xs text-primary hover:text-primary/80 font-medium flex items-center gap-1">
+                      Order <ArrowRight className="w-3 h-3" />
+                    </button>
+                  </Link>
+                </div>
+
+                {/* Stock bar */}
+                <div className="mt-3 h-1 bg-white/10 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full"
+                    style={{ width: `${Math.min(special.left * 6, 100)}%` }}
+                  />
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── BLOG / STORIES ─── */}
+      <section className="py-20 relative border-t border-white/5">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <p className="text-primary font-mono tracking-widest text-xs uppercase mb-2 flex items-center justify-center gap-2">
+              <BookOpen className="w-3 h-3" /> From the Kitchen
+            </p>
+            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-widest text-white mb-4">Stories & Recipes</h2>
+            <div className="w-20 h-1 bg-primary mx-auto shadow-[0_0_10px_var(--color-primary)]" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                tag: "Chef's Note",
+                date: "Apr 2, 2026",
+                title: "The Secret Behind Our Nebula Sauce",
+                desc: "Executive Chef Orion shares the 3-year journey to perfecting the umami-rich cosmic sauce that tops our most loved burgers.",
+                emoji: "👨‍🍳",
+                color: "text-primary bg-primary/10 border-primary/30",
+                mins: 4,
+              },
+              {
+                tag: "Behind the Scenes",
+                date: "Mar 28, 2026",
+                title: "A Day in the Life at Orbit Lounge Kitchen",
+                desc: "From 9 AM prep to midnight service — a fly-on-the-wall look at the choreography that makes every plate perfect.",
+                emoji: "🎬",
+                color: "text-amber-400 bg-amber-400/10 border-amber-400/30",
+                mins: 6,
+              },
+              {
+                tag: "Recipe",
+                date: "Mar 15, 2026",
+                title: "Make Our Space-Dust Fries at Home",
+                desc: "The crispy, smoky, faintly spiced fries that customers request the recipe for every week. Today, we share it.",
+                emoji: "🍟",
+                color: "text-green-400 bg-green-400/10 border-green-400/30",
+                mins: 3,
+              },
+            ].map((post, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="bg-card border border-white/8 rounded-2xl overflow-hidden hover:border-primary/20 transition-all group cursor-pointer"
+              >
+                <div className="h-40 bg-gradient-to-br from-background/80 to-card flex items-center justify-center border-b border-white/5 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5" />
+                  <span className="text-6xl relative z-10">{post.emoji}</span>
+                </div>
+                <div className="p-6">
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${post.color} uppercase tracking-wider`}>
+                      {post.tag}
+                    </span>
+                    <span className="text-muted-foreground text-xs">{post.mins} min read</span>
+                  </div>
+                  <h3 className="font-black text-white text-base leading-tight mb-3 group-hover:text-primary transition-colors">{post.title}</h3>
+                  <p className="text-muted-foreground text-xs leading-relaxed mb-4 line-clamp-3">{post.desc}</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground text-xs">{post.date}</span>
+                    <span className="text-primary text-xs flex items-center gap-1 group-hover:gap-2 transition-all">
+                      Read More <ArrowRight className="w-3 h-3" />
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>

@@ -3,8 +3,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/lib/CartContext";
+import { ThemeProvider } from "@/lib/ThemeContext";
 
 import Layout from "@/components/layout/Layout";
+import WelcomeModal from "@/components/ui/WelcomeModal";
+import WhatsAppButton from "@/components/ui/WhatsAppButton";
+
 import Home from "@/pages/home";
 import About from "@/pages/about";
 import Menu from "@/pages/menu";
@@ -36,14 +40,18 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <CartProvider>
-        <TooltipProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
-          </WouterRouter>
-          <Toaster />
-        </TooltipProvider>
-      </CartProvider>
+      <ThemeProvider>
+        <CartProvider>
+          <TooltipProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+              <Router />
+              <WelcomeModal />
+              <WhatsAppButton />
+            </WouterRouter>
+            <Toaster />
+          </TooltipProvider>
+        </CartProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

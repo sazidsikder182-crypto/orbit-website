@@ -3,16 +3,18 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useGetMenuCategories, useGetMenuItems } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, ShoppingCart, Plus, Minus, Star, Leaf, Flame, Sparkles } from "lucide-react";
+import { Search, ShoppingCart, Plus, Minus, Star, Leaf, Flame, Sparkles, Tag } from "lucide-react";
 import { useCart } from "@/lib/CartContext";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
+import { useLocation } from "wouter";
 
 export default function Menu() {
   const [activeCategory, setActiveCategory] = useState<number | undefined>(undefined);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const { addToCart, items: cartItems, updateQuantity } = useCart();
+  const { addToCart, items: cartItems, updateQuantity, total, itemCount, openCart } = useCart();
+  const [, navigate] = useLocation();
   const { toast } = useToast();
 
   const { data: categories } = useGetMenuCategories();
@@ -41,7 +43,7 @@ export default function Menu() {
   };
 
   return (
-    <div className="min-h-screen pt-24 pb-32 relative">
+    <div className="min-h-screen pt-24 pb-40 relative">
       {/* Decorative stars */}
       <div className="absolute inset-0 z-[-1] pointer-events-none overflow-hidden opacity-30">
         {[...Array(20)].map((_, i) => (
@@ -226,6 +228,56 @@ export default function Menu() {
           </div>
         )}
       </div>
+
+      {/* ─── FLOATING CHECKOUT BAR ─── */}
+      <AnimatePresence>
+        {itemCount > 0 && (
+          <motion.div
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 100, opacity: 0 }}
+            transition={{ type: "spring", damping: 22, stiffness: 280 }}
+            className="fixed bottom-0 left-0 right-0 z-40 p-4 pointer-events-none"
+          >
+            <div className="max-w-4xl mx-auto pointer-events-auto">
+              <div className="bg-[#0a0f1a]/95 backdrop-blur-xl border border-primary/30 rounded-2xl p-4 shadow-[0_-4px_40px_rgba(0,212,255,0.2)] flex items-center gap-4">
+                {/* Item summary */}
+                <div className="flex items-center gap-3 flex-1 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+                    <ShoppingCart className="w-5 h-5 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-white font-bold text-sm">{itemCount} item{itemCount > 1 ? "s" : ""} in cart</p>
+                    <p className="text-primary font-mono font-bold">₹{total.toFixed(0)}</p>
+                  </div>
+                </div>
+
+                {/* Promo hint */}
+                <div className="hidden sm:flex items-center gap-2 text-muted-foreground text-xs">
+                  <Tag className="w-3 h-3" />
+                  <span>Use code <strong className="text-primary">ORBIT20</strong> for 20% off</span>
+                </div>
+
+                {/* CTAs */}
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={openCart}
+                    className="px-4 py-2.5 rounded-xl border border-white/10 hover:border-primary/30 text-white hover:text-primary text-xs font-medium tracking-wider transition-all"
+                  >
+                    View Cart
+                  </button>
+                  <button
+                    onClick={() => navigate("/order")}
+                    className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs tracking-widest uppercase hover:bg-primary/90 hover:shadow-[0_0_20px_rgba(0,212,255,0.4)] transition-all"
+                  >
+                    Checkout →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

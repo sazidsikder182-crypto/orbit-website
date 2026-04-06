@@ -120,6 +120,58 @@
   /* Same as root because default is dark */
 }
 
+/* ─── LIGHT THEME ─── */
+[data-theme="light"] {
+  --button-outline: rgba(0, 0, 0, 0.08);
+  --badge-outline: rgba(0, 0, 0, 0.05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(0, 0, 0, 0.04);
+  --elevate-2: rgba(0, 0, 0, 0.08);
+
+  --background: 210 30% 96%;
+  --foreground: 224 20% 12%;
+  --border: 214 20% 82%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 224 20% 12%;
+  --card-border: 214 20% 85%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 224 20% 12%;
+  --popover-border: 214 20% 85%;
+
+  --primary: 191 100% 35%;
+  --primary-foreground: 0 0% 100%;
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  --secondary: 260 40% 92%;
+  --secondary-foreground: 260 40% 20%;
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  --muted: 210 20% 90%;
+  --muted-foreground: 215 16% 42%;
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  --accent: 45 100% 45%;
+  --accent-foreground: 0 0% 100%;
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  --destructive: 0 72% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  --input: 214 20% 88%;
+  --ring: 191 100% 35%;
+}
+
+[data-theme="light"] body {
+  background-image: radial-gradient(circle at top right, rgba(0, 180, 216, 0.06) 0%, transparent 60%);
+}
+
+[data-theme="light"] .neon-text {
+  text-shadow: 0 0 10px hsl(191 100% 35% / 0.3), 0 0 20px hsl(191 100% 35% / 0.15);
+}
+
 @layer base {
   * {
     @apply border-border;
