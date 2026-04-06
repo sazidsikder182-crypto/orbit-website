@@ -31,7 +31,7 @@ const detailsSchema = z.object({
   specialInstructions: z.string().optional(),
 });
 
-type PaymentMethod = "card" | "upi" | "cash-on-delivery";
+type PaymentMethod = "card" | "bkash" | "nagad" | "rocket" | "bank-transfer" | "cash-on-delivery";
 
 export default function OrderPage() {
   const [, setLocation] = useLocation();
@@ -63,7 +63,7 @@ export default function OrderPage() {
 
   const PROMO_CODES: Record<string, { label: string; discount: number; isFreeDelivery: boolean; minOrder?: number }> = {
     ORBIT20: { label: "20% Off", discount: 0.20, isFreeDelivery: false },
-    FIRST50: { label: "₹50 Off", discount: 50, isFreeDelivery: false, minOrder: 399 },
+    FIRST50: { label: "৳50 Off", discount: 50, isFreeDelivery: false, minOrder: 399 },
     SPACE: { label: "Free Delivery", discount: 0, isFreeDelivery: true },
   };
 
@@ -72,7 +72,7 @@ export default function OrderPage() {
     const promo = PROMO_CODES[code];
     setPromoError("");
     if (!promo) { setPromoError("Invalid promo code. Try ORBIT20, FIRST50, or SPACE."); return; }
-    if (promo.minOrder && total < promo.minOrder) { setPromoError(`Minimum order of ₹${promo.minOrder} required.`); return; }
+    if (promo.minOrder && total < promo.minOrder) { setPromoError(`Minimum order of ৳${promo.minOrder} required.`); return; }
     const discountAmt = promo.discount < 1 ? total * promo.discount : promo.discount;
     setAppliedPromo({ code, label: promo.label, discount: discountAmt, isFreeDelivery: promo.isFreeDelivery });
     toast({ title: "Promo Applied! 🎉", description: `${promo.label} applied to your order.` });
@@ -278,7 +278,7 @@ export default function OrderPage() {
                       <div className="flex-1">
                         <div className="flex justify-between items-start mb-1">
                           <h4 className="text-white font-medium text-sm leading-tight pr-2">{item.name}</h4>
-                          <span className="text-primary font-mono text-sm shrink-0">Rs. {(item.price * item.quantity).toFixed(2)}</span>
+                          <span className="text-primary font-mono text-sm shrink-0">৳{(item.price * item.quantity).toFixed(2)}</span>
                         </div>
                         <div className="flex items-center justify-between mt-2">
                           <div className="flex items-center gap-2 bg-background rounded-full border border-white/10 px-2 py-1">
@@ -343,17 +343,17 @@ export default function OrderPage() {
                 <div className="space-y-3 mb-8">
                   <div className="flex justify-between text-muted-foreground text-sm">
                     <span>Subtotal</span>
-                    <span className="text-white font-mono">₹{total.toFixed(2)}</span>
+                    <span className="text-white font-mono">৳{total.toFixed(2)}</span>
                   </div>
                   {promoDiscount > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-green-400">Promo Discount ({appliedPromo?.code})</span>
-                      <span className="text-green-400 font-mono">-₹{promoDiscount.toFixed(2)}</span>
+                      <span className="text-green-400 font-mono">-৳{promoDiscount.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-muted-foreground text-sm">
                     <span>Tax (8%)</span>
-                    <span className="text-white font-mono">₹{tax.toFixed(2)}</span>
+                    <span className="text-white font-mono">৳{tax.toFixed(2)}</span>
                   </div>
                   {orderType === "delivery" && (
                     <div className="flex justify-between text-muted-foreground text-sm">
@@ -361,14 +361,14 @@ export default function OrderPage() {
                       {appliedPromo?.isFreeDelivery ? (
                         <span className="text-green-400 font-mono font-bold">FREE</span>
                       ) : (
-                        <span className="text-white font-mono">₹{deliveryFee.toFixed(2)}</span>
+                        <span className="text-white font-mono">৳{deliveryFee.toFixed(2)}</span>
                       )}
                     </div>
                   )}
                   <div className="flex justify-between text-white font-bold text-xl pt-4 border-t border-white/10 mt-4">
                     <span>Total</span>
                     <span className="text-primary font-mono drop-shadow-[0_0_5px_rgba(0,212,255,0.5)]">
-                      ₹{finalTotal.toFixed(2)}
+                      ৳{finalTotal.toFixed(2)}
                     </span>
                   </div>
                 </div>
@@ -511,7 +511,7 @@ export default function OrderPage() {
                       >
                         {method === "card" && <CreditCard className="w-4 h-4 mr-2" />}
                         {method === "upi" && <QrCode className="w-4 h-4 mr-2" />}
-                        {method === "cash-on-delivery" && <span className="font-bold mr-2">₹</span>}
+                        {method === "cash-on-delivery" && <span className="font-bold mr-2">৳</span>}
                         {method.replace(/-/g, " ")}
                       </Button>
                     ))}
@@ -637,7 +637,7 @@ export default function OrderPage() {
                       {paymentMethod === "cash-on-delivery" && (
                         <motion.div key="cod" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center h-full text-center space-y-6">
                           <div className="w-24 h-24 rounded-full bg-accent/20 flex items-center justify-center text-accent mb-4 border border-accent/50">
-                            <span className="text-4xl font-bold">₹</span>
+                            <span className="text-4xl font-bold">৳</span>
                           </div>
                           <h3 className="text-2xl font-bold text-white uppercase tracking-widest">Pay on Arrival</h3>
                           <p className="text-muted-foreground max-w-sm">
@@ -653,7 +653,7 @@ export default function OrderPage() {
                   <div className="bg-card border border-primary/20 rounded-2xl p-6 shadow-[0_0_30px_rgba(0,212,255,0.05)] sticky top-24">
                     <h3 className="text-lg font-bold text-white uppercase tracking-wider mb-4 border-b border-white/10 pb-4">Amount to Pay</h3>
                     <div className="text-4xl font-mono font-bold text-primary mb-6 drop-shadow-[0_0_10px_rgba(0,212,255,0.5)]">
-                      Rs. {finalTotal.toFixed(2)}
+                      ৳{finalTotal.toFixed(2)}
                     </div>
                     <Button 
                       onClick={handlePayment} 
@@ -696,7 +696,7 @@ export default function OrderPage() {
               <div className="bg-white/5 border border-white/10 rounded-xl p-6 flex flex-col gap-2 w-full max-w-sm">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Amount Paid</span>
-                  <span className="text-white font-mono font-bold">Rs. {finalTotal.toFixed(2)}</span>
+                  <span className="text-white font-mono font-bold">৳{finalTotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Transaction ID</span>

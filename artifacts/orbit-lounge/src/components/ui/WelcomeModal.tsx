@@ -29,7 +29,7 @@ export default function WelcomeModal() {
 
   const offers = [
     { code: "ORBIT20", label: "20% OFF", sub: "On your first order", color: "text-primary", bg: "bg-primary/10 border-primary/30", icon: Gift },
-    { code: "FIRST50", label: "₹50 OFF", sub: "Orders above ₹399", color: "text-amber-400", bg: "bg-amber-400/10 border-amber-400/30", icon: Tag },
+    { code: "FIRST50", label: "৳50 OFF", sub: "Orders above ৳399", color: "text-amber-400", bg: "bg-amber-400/10 border-amber-400/30", icon: Tag },
     { code: "SPACE", label: "FREE DELIVERY", sub: "On any order today", color: "text-green-400", bg: "bg-green-400/10 border-green-400/30", icon: Rocket },
   ];
 

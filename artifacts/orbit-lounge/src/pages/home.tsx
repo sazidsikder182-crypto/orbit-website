@@ -81,12 +81,12 @@ export default function Home() {
           className="flex gap-12 whitespace-nowrap w-max"
         >
           {[
-            "🚀 Free delivery on orders above ₹500",
+            "🚀 Free delivery on orders above ৳500",
             "⭐ 4.8 rated restaurant in the city",
             "🪐 20% off on your first online order — use ORBIT20",
             "🍔 New Cosmic Burger added to the menu!",
             "⏱️ Average delivery in 30 minutes",
-            "🚀 Free delivery on orders above ₹500",
+            "🚀 Free delivery on orders above ৳500",
             "⭐ 4.8 rated restaurant in the city",
             "🪐 20% off on your first online order — use ORBIT20",
             "🍔 New Cosmic Burger added to the menu!",
@@ -241,7 +241,7 @@ export default function Home() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { icon: Bike, title: "Free Delivery", subtitle: "On orders above ₹500", color: "text-primary", bg: "bg-primary/10 border-primary/20" },
+              { icon: Bike, title: "Free Delivery", subtitle: "On orders above ৳500", color: "text-primary", bg: "bg-primary/10 border-primary/20" },
               { icon: Zap, title: "30 Min Delivery", subtitle: "Lightning fast to your door", color: "text-amber-400", bg: "bg-amber-400/10 border-amber-400/20" },
               { icon: ShieldCheck, title: "Safe Payments", subtitle: "Card, UPI & Cash on Delivery", color: "text-green-400", bg: "bg-green-400/10 border-green-400/20" },
               { icon: UtensilsCrossed, title: "Fresh Daily", subtitle: "All items made fresh today", color: "text-purple-400", bg: "bg-purple-400/10 border-purple-400/20" },
@@ -373,7 +373,7 @@ export default function Home() {
                   <h3 className="font-bold text-white text-sm leading-tight mb-1 line-clamp-1">{item.name}</h3>
                   <p className="text-muted-foreground text-xs line-clamp-2 mb-3">{item.description}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-primary font-black font-mono text-base">₹{item.price.toFixed(0)}</span>
+                    <span className="text-primary font-black font-mono text-base">৳{item.price.toFixed(0)}</span>
                     <button
                       onClick={() => handleAddToCart(item)}
                       className="w-8 h-8 rounded-full bg-primary flex items-center justify-center hover:shadow-[0_0_12px_var(--color-primary)] transition-all hover:scale-110"
@@ -431,7 +431,7 @@ export default function Home() {
                   <div className="p-6 relative z-10 -mt-8">
                     <div className="flex justify-between items-start mb-2 gap-2">
                       <h3 className="text-xl font-bold text-white leading-tight">{item.name}</h3>
-                      <span className="text-primary font-mono font-black text-lg shrink-0">₹{item.price.toFixed(0)}</span>
+                      <span className="text-primary font-mono font-black text-lg shrink-0">৳{item.price.toFixed(0)}</span>
                     </div>
                     <p className="text-muted-foreground text-sm line-clamp-2 mb-5">{item.description}</p>
 
@@ -570,8 +570,8 @@ export default function Home() {
                 <p className="text-muted-foreground text-xs mb-4 leading-relaxed">{special.desc}</p>
 
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="text-amber-400 font-black font-mono text-lg">₹{special.price}</span>
-                  <span className="text-muted-foreground text-xs line-through">₹{special.original}</span>
+                  <span className="text-amber-400 font-black font-mono text-lg">৳{special.price}</span>
+                  <span className="text-muted-foreground text-xs line-through">৳{special.original}</span>
                   <span className="text-green-400 text-xs font-bold ml-auto">
                     {Math.round(((special.original - special.price) / special.original) * 100)}% OFF
                   </span>

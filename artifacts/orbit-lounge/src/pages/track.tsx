@@ -179,7 +179,7 @@ export default function TrackOrder() {
                     <p className="text-white font-medium">{item.name}</p>
                     <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
                   </div>
-                  <span className="text-primary font-mono font-bold">Rs. {(item.price * item.quantity).toFixed(2)}</span>
+                  <span className="text-primary font-mono font-bold">৳{(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -187,7 +187,7 @@ export default function TrackOrder() {
             <div className="space-y-2 pt-4 border-t border-white/10">
               <div className="flex justify-between text-muted-foreground text-sm">
                 <span>Total Payload</span>
-                <span className="text-white font-mono font-bold text-lg">Rs. {order.total.toFixed(2)}</span>
+                <span className="text-white font-mono font-bold text-lg">৳{order.total.toFixed(2)}</span>
               </div>
             </div>
           </div>

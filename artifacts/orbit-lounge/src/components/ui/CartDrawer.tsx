@@ -63,7 +63,7 @@ export default function CartDrawer() {
               <div className="mx-4 mt-4 px-4 py-2.5 rounded-xl bg-primary/10 border border-primary/20 flex items-center gap-2">
                 <Rocket className="w-4 h-4 text-primary shrink-0" />
                 <p className="text-xs text-primary">
-                  Add <span className="font-bold">₹{(500 - total).toFixed(0)}</span> more for free delivery!
+                  Add <span className="font-bold">৳{(500 - total).toFixed(0)}</span> more for free delivery!
                 </p>
                 <div className="ml-auto bg-primary/20 rounded-full w-full max-w-[80px] h-1.5 overflow-hidden">
                   <div
@@ -126,7 +126,7 @@ export default function CartDrawer() {
                       {/* Info */}
                       <div className="flex-1 min-w-0">
                         <p className="text-white font-medium text-sm leading-tight truncate">{item.name}</p>
-                        <p className="text-primary font-bold font-mono text-sm mt-0.5">₹{item.price.toFixed(0)}</p>
+                        <p className="text-primary font-bold font-mono text-sm mt-0.5">৳{item.price.toFixed(0)}</p>
 
                         {/* Quantity controls */}
                         <div className="flex items-center gap-2 mt-2">
@@ -143,7 +143,7 @@ export default function CartDrawer() {
                           >
                             <Plus className="w-3 h-3" />
                           </button>
-                          <span className="ml-auto text-white/60 text-xs font-mono">₹{(item.price * item.quantity).toFixed(0)}</span>
+                          <span className="ml-auto text-white/60 text-xs font-mono">৳{(item.price * item.quantity).toFixed(0)}</span>
                         </div>
                       </div>
 
@@ -167,20 +167,20 @@ export default function CartDrawer() {
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Item Total</span>
-                    <span className="text-white font-mono">₹{total.toFixed(0)}</span>
+                    <span className="text-white font-mono">৳{total.toFixed(0)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Delivery Fee</span>
                     {deliveryFee === 0 ? (
                       <span className="text-green-400 font-mono font-medium">FREE</span>
                     ) : (
-                      <span className="text-white font-mono">₹{deliveryFee}</span>
+                      <span className="text-white font-mono">৳{deliveryFee}</span>
                     )}
                   </div>
                   <div className="h-px bg-white/10 my-1" />
                   <div className="flex justify-between">
                     <span className="text-white font-bold tracking-wider">TOTAL</span>
-                    <span className="text-primary font-bold font-mono text-lg">₹{grandTotal.toFixed(0)}</span>
+                    <span className="text-primary font-bold font-mono text-lg">৳{grandTotal.toFixed(0)}</span>
                   </div>
                 </div>
 
